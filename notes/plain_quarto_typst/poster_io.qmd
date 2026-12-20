@@ -1,0 +1,186 @@
+---
+title: "Markdown で学会ポスターを作る ── 入力と出力の対応表"
+subtitle: "左：poster.qmd に書く内容　→　右：PDF での見え方（Quarto + Typst）"
+format:
+  typst:
+    papersize: a0
+    margin: {x: 3cm, y: 2.5cm}
+    fontsize: 38pt
+    page-numbering: false
+    keep-typ: true
+    include-in-header:
+      - text: |
+          #set text(lang: "ja", font: ("Noto Sans CJK JP", "IPAPGothic", "IPAGothic"))
+          #set par(justify: true, leading: 0.8em)
+          #set page(numbering: none)
+          #let main-color = rgb("#1f4e79")
+          #show heading.where(level: 1): it => block(
+            width: 100%, fill: main-color, inset: 0.5em, radius: 8pt,
+            above: 0.9em, below: 0.6em,
+            text(fill: white, weight: "bold", size: 1.15em, it.body))
+          #show heading.where(level: 3): it => block(above: 0.4em, below: 0.4em,
+            text(fill: main-color, weight: "bold", size: 1.1em, it.body))
+          #show raw.where(block: true): it => block(
+            width: 100%, fill: luma(240), inset: 0.6em, radius: 6pt,
+            text(size: 1em, it))
+          #set table(stroke: (x, y) => if y == 0 { (bottom: 2pt + main-color) } else { (bottom: 0.5pt + luma(180)) },
+            inset: 0.4em, fill: (x, y) => if y == 0 { main-color.lighten(85%) })
+          #let label-bar(l, r) = grid(columns: (1fr, 1fr), column-gutter: 2cm,
+            block(width: 100%, fill: luma(90), inset: 0.4em, radius: 6pt, align(center, text(fill: white, weight: "bold")[#l])),
+            block(width: 100%, fill: main-color.lighten(30%), inset: 0.4em, radius: 6pt, align(center, text(fill: white, weight: "bold")[#r])))
+    include-before-body:
+      - text: |
+          #set text(lang: "ja", font: ("Noto Sans CJK JP", "IPAPGothic", "IPAGothic"))
+          #show raw: set text(font: ("DejaVu Sans Mono", "IPAGothic"), size: 34pt)
+execute:
+  echo: false
+fig-width: 12
+fig-height: 6.5
+---
+
+```{=typst}
+#label-bar[入力（poster.qmd）][出力（PDF）]
+```
+
+# 紙面全体の設定（YAML）と出力
+
+:::: {layout-ncol=2}
+
+::: {}
+```yaml
+---
+title: "ポスタータイトル"
+format:
+  typst:
+    papersize: a0
+    columns: 2
+    fontsize: 40pt
+    page-numbering: false
+---
+```
+:::
+
+::: {}
+- `papersize`：用紙サイズ（a0, a1 など）
+- `columns`：段数
+- `fontsize`：本文の文字サイズ
+- `page-numbering`：ページ番号の有無
+
+次のコマンドで PDF が出力されます。
+
+```bash
+quarto render poster.qmd
+```
+:::
+
+::::
+
+# 見出し・箇条書き・強調
+
+:::: {layout-ncol=2}
+
+::: {}
+```markdown
+### 研究の目的
+
+- **新しい手法**を提案する
+- *既存手法*と比較する
+  - 精度
+  - 計算時間
+```
+:::
+
+::: {}
+### 研究の目的
+
+- **新しい手法**を提案する
+- *既存手法*と比較する
+  - 精度
+  - 計算時間
+:::
+
+::::
+
+# 表
+
+:::: {layout-ncol=2}
+
+::: {}
+```markdown
+| 条件 | 平均 | SD  |
+|------|-----:|----:|
+| 対照 |  5.1 | 0.9 |
+| 処理 |  6.4 | 1.1 |
+```
+:::
+
+::: {}
+| 条件 | 平均 | SD  |
+|------|-----:|----:|
+| 対照 |  5.1 | 0.9 |
+| 処理 |  6.4 | 1.1 |
+:::
+
+::::
+
+# Python で図を描く
+
+:::: {layout-ncol=2}
+
+::: {}
+```{{python}}
+import matplotlib.pyplot as plt
+import numpy as np
+rng = np.random.default_rng(1)
+a = rng.normal(5, 1, 30)
+b = rng.normal(6.5, 1, 30)
+plt.boxplot([a, b])
+plt.xticks([1, 2], ["Control",
+                    "Treatment"])
+plt.ylabel("Value")
+```
+R の場合は `{r}` と書きます。
+:::
+
+::: {}
+```{python}
+import matplotlib.pyplot as plt
+import numpy as np
+plt.rcParams["font.size"] = 22
+rng = np.random.default_rng(1)
+a = rng.normal(5, 1, 30)
+b = rng.normal(6.5, 1, 30)
+plt.boxplot([a, b])
+plt.xticks([1, 2], ["Control", "Treatment"])
+plt.ylabel("Value")
+plt.tight_layout()
+```
+:::
+
+::::
+
+# Typst で装飾する
+
+:::: {layout-ncol=2}
+
+::: {}
+````markdown
+```{=typst}
+#block(fill: rgb("#fff3cd"),
+  inset: 0.6em, radius: 8pt,
+  width: 100%)[
+  *結論*：処理群で有意に増加
+]
+```
+````
+:::
+
+::: {}
+```{=typst}
+#block(fill: rgb("#fff3cd"), inset: 0.6em, radius: 8pt, width: 100%)[
+  *結論*：処理群で有意に増加
+]
+```
+:::
+
+::::

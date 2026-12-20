@@ -1,0 +1,150 @@
+---
+title: "Markdown で学会ポスターを作る ── Quarto + Typst 入門"
+subtitle: "ひな形を書き換えるだけで A0 ポスターの PDF ができる"
+format:
+  typst:
+    papersize: a0
+    margin: {x: 3cm, y: 3cm}
+    columns: 2
+    fontsize: 38pt
+    page-numbering: false
+    keep-typ: true
+    include-in-header:
+      - text: |
+          #set text(lang: "ja", font: ("Noto Sans CJK JP", "IPAPGothic", "IPAGothic"))
+          #set par(justify: true, leading: 0.9em)
+          #set page(numbering: none, columns: 2)
+          #set columns(gutter: 2.5cm)
+          #let main-color = rgb("#1f4e79")
+          #show heading.where(level: 1): it => block(
+            width: 100%, fill: main-color, inset: 0.6em, radius: 8pt,
+            above: 1.4em, below: 0.9em,
+            text(fill: white, weight: "bold", size: 1.2em, it.body))
+          #show heading.where(level: 2): it => block(above: 1em, below: 0.6em,
+            text(fill: main-color, weight: "bold", size: 1.05em, it.body))
+          #show raw.where(block: true): it => block(
+            width: 100%, fill: luma(240), inset: 0.6em, radius: 6pt,
+            text(size: 0.75em, it))
+          #set table(stroke: (x, y) => if y == 0 { (bottom: 2pt + main-color) } else { (bottom: 0.5pt + luma(180)) },
+            inset: 0.5em, fill: (x, y) => if y == 0 { main-color.lighten(85%) })
+          #let stepbox(title, body) = box(width: 100%, stroke: 3pt + main-color, radius: 10pt, inset: 0.6em,
+            [#text(fill: main-color, weight: "bold")[#title] \ #text(size: 0.8em)[#body]])
+          #let arrow = align(center, text(size: 1.2em, fill: main-color)[▼])
+    include-before-body:
+      - text: |
+          #set text(lang: "ja", font: ("Noto Sans CJK JP", "IPAPGothic", "IPAGothic"))
+          #show raw: set text(font: ("DejaVu Sans Mono", "IPAGothic"))
+execute:
+  echo: false
+fig-width: 14
+fig-height: 6
+---
+
+# この方法の特徴
+
+- 本文は **Markdown** で書く。Word や PowerPoint は不要
+- **R や Python のコード**を埋め込むと、実行結果の図表が自動で入る
+- **LaTeX は不要**。組版は Typst が担当し、PDF が直接出力される
+- テキストファイルなので、Git で差分管理できる
+
+# 必要なもの
+
+| ソフト | 役割 | 入手 |
+|---|---|---|
+| Quarto | 全体の司令塔 | quarto.org |
+| R（任意） | R コードの実行 | CRAN |
+| Python（任意） | Python コードの実行 | jupyter が必要 |
+
+Pandoc と Typst は Quarto に同梱されているので、別途インストールは不要です。
+
+# 処理の流れ
+
+```{=typst}
+#stack(spacing: 0.3em,
+  stepbox[① poster.qmd][Markdown＋コード＋YAML 設定を書く], arrow,
+  stepbox[② Quarto][knitr（R）や Jupyter（Python）でコードを実行し、結果を埋め込む], arrow,
+  stepbox[③ Pandoc][Markdown を Typst（.typ）に変換する], arrow,
+  stepbox[④ Typst][組版して PDF を出力する])
+```
+
+# 作り方
+
+## 1. YAML で紙面を設定
+
+```yaml
+title: "ポスタータイトル"
+format:
+  typst:
+    papersize: a0      # 用紙サイズ
+    columns: 2         # 段数
+    fontsize: 40pt     # 本文の文字サイズ
+```
+
+## 2. 本文を Markdown で書く
+
+```markdown
+# 背景と目的
+- 箇条書きや **強調**、$y = ax + b$ の数式も書ける
+```
+
+`#` の見出しが、青い帯の見出しになります。
+
+## 3. コードで図を入れる
+
+```{{python}}
+import matplotlib.pyplot as plt
+plt.plot(x, y)
+```
+
+実行例（このポスター内で Python が描いた図）：
+
+```{python}
+import matplotlib.pyplot as plt
+import numpy as np
+plt.rcParams["font.size"] = 22
+rng = np.random.default_rng(1)
+a = rng.normal(5, 1, 30); b = rng.normal(6.5, 1, 30)
+fig, ax = plt.subplots()
+ax.boxplot([a, b])
+ax.set_xticks([1, 2], ["Control", "Treatment"])
+ax.set_ylabel("Value")
+plt.tight_layout()
+```
+
+## 4. 段の切り替え
+
+Typst の段は、左の段が埋まってから右に移ります。切り替えたい位置に次を書きます。
+
+````markdown
+```{=typst}
+#colbreak()
+```
+````
+
+## 5. PDF を出力
+
+```bash
+quarto render poster.qmd
+```
+
+# 見た目の調整
+
+YAML の `include-in-header` に Typst コードを書くと、デザインを変えられます。
+
+| 変えたいもの | Typst での書き方 |
+|---|---|
+| テーマ色 | `#let main-color = rgb("#1f4e79")` |
+| 見出しの帯 | `#show heading: ...` |
+| 行間 | `#set par(leading: 0.9em)` |
+| 表の罫線 | `#set table(stroke: ...)` |
+
+# つまずきやすい点
+
+- **フォント**：指定したフォントが無いと別のフォントで代替される。`Noto Sans CJK JP` を入れておく
+- **段のバランス**：自動では揃わないので `#colbreak()` で調整
+- **CSS は使えない**：見た目は Typst で書く
+- **中間ファイル**：`keep-typ: true` で `.typ` を残し、うまくいかない箇所を確認できる
+
+# まとめ
+
+Markdown で書いて `quarto render` するだけで、R や Python の解析結果入りのポスターが PDF で完成します。
