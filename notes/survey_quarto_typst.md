@@ -196,6 +196,7 @@ peace-of-posters で A0 の日本語ポスターを1枚組んで確かめた．*
 qtposter の拡張を使わず，`format: typst` に `include-in-header` で Typst を足すだけの
 A0・日本語の見本を2枚組んで確かめた (機能の説明と，左に入力・右に出力の早見表)．
 **qtposter の拡張では吸収済みのものもあるが，素で組む人が踏む罠**として残す．
+見本2本は [`plain_quarto_typst/`](plain_quarto_typst/) にそのまま置いた．
 
 1. **コード例の文字サイズは `em` では変わらず，`pt` なら変わる**．
    色つきのコードブロックは Skylighting の関数として出力され，中身は**トークンごとの
