@@ -190,3 +190,39 @@ peace-of-posters で A0 の日本語ポスターを1枚組んで確かめた．*
 
 **版の情報**: Quarto 1.4.554 (同梱 Typst 0.10.0)・単体の Typst 0.11.1・peace-of-posters 0.5.0．
 **同梱 0.10.0 でも peace-of-posters 0.5.0 は通った**．
+
+## 8. 拡張を使わない素の Quarto + Typst で組んで分かった罠 (2026-12-20)
+
+qtposter の拡張を使わず，`format: typst` に `include-in-header` で Typst を足すだけの
+A0・日本語の見本を2枚組んで確かめた (機能の説明と，左に入力・右に出力の早見表)．
+**qtposter の拡張では吸収済みのものもあるが，素で組む人が踏む罠**として残す．
+
+1. **コード例の文字サイズは `em` では変わらず，`pt` なら変わる**．
+   色つきのコードブロックは Skylighting の関数として出力され，中身は**トークンごとの
+   インラインの `raw`** になる．`#show raw.where(block: true)` の中で文字サイズを指定しても，
+   `#show raw: set text(size: 1em)` と相対指定しても**見た目が変わらなかった**．
+   `#show raw: set text(size: 34pt)` と**絶対値で書くと効いた** (本文 38pt の A0 で)．
+2. **コードチャンクを「書き方の例」として見せたいときは `{{python}}` と二重に書く**．
+   ` ```` ` (4連) の囲みの中に ` ```{python} ` を入れても，**Quarto はそのチャンクを実行する**
+   (図が出て，原稿が見えない)．` ```{{python}} ` と書けば，実行されずに
+   ` ```{python} ` と表示される．
+3. **`page-numbering:` は `true` / `false` だけを受ける**．`null` は YAML 検証で弾かれる．
+   `include-in-header` の `#set page(numbering: none)` は，後から Quarto が
+   ページ設定を出すので**効かない**．`page-numbering: false` で消える．
+4. **`mainfont:` は文字列1つしか受けない** (配列で書くと YAML 検証で弾かれる)．
+   代替の書体を順に並べたいときは，`#set text(font: ("Noto Sans CJK JP", "IPAPGothic"))`
+   を **`include-in-header` と `include-before-body` の両方**に書くと，表題も本文も揃った．
+   試した範囲では，`mainfont:` ＋ `include-in-header` だと欧文が，
+   `include-before-body` だけだと表題が，既定の欧文書体 (Libertinus Serif) で組まれた．
+5. **`:::: {layout-ncol=2}` は画像以外も左右に並べられる**．
+   中に `::: {}` の Div を2つ置き，左にコードブロック，右に同じ内容の Markdown を書くと，
+   **「左に入力・右に出力」の早見表**がそのまま組める (Typst では `grid` になる)．
+   行の高さは左右の高い方で決まるので，右の図を大きくしても紙面の下の余白は埋まらない．
+6. **Quarto は PyPI の `quarto-cli` からも入る**．GitHub の Releases に届かない環境
+   (プロキシの制限など) でも `pip install quarto-cli` で入り，Typst も同梱される．
+   Python のチャンクを実行するには，同じ環境に `jupyter` も入れ，
+   `QUARTO_PYTHON` でその Python を指す．
+
+**版の情報**: Quarto 1.11.9 (PyPI の `quarto-cli`，同梱 Typst 0.15.1)・Linux．
+**和文フォントは IPA ゴシックへの代替で確かめた**ので，太字は出ていない
+(Noto Sans CJK JP が入った環境では未確認)．
