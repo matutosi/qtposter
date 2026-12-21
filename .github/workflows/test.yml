@@ -111,7 +111,10 @@ jobs:
         shell: pwsh
         run: pwsh -File check_poster_pdf.ps1 -Pdf poster.pdf,poster_howto.pdf,poster_howto2.pdf,poster_howto3.pdf,golf_course.pdf
 
+      # **失敗したときも上げる**．検算で落ちた PDF こそ目で見たいので
+      # (2026-12-20．macOS で golf_course が溢れたとき，PDF が残らず原因を追えなかった)．
       - name: Upload generated PDFs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: posters-${{ matrix.os }}
