@@ -1,14 +1,13 @@
 #show: doc => qtposter(
 $if(title)$title: [$title$],$endif$
 $if(subtitle)$subtitle: [$subtitle$],$endif$
-$if(poster-authors)$authors: ($for(poster-authors)$[$poster-authors$],$endfor$),$endif$
-$if(institutes)$institutes: ($for(institutes)$[$institutes$],$endfor$),$endif$
+$if(qt-author)$authors: ($for(qt-author)$[$qt-author$],$endfor$),$endif$
+$if(qt-institute)$institutes: ($for(qt-institute)$[$qt-institute$],$endfor$),$endif$
+$if(note)$note: [$note$],$endif$
 $if(paper)$paper: "$paper$",$endif$
-$if(font)$font: "$font$",$endif$
-$if(size)$size: $size$,$endif$
-$if(footer)$footer: [$footer$],$endif$
-$if(logo)$logo: image("$logo$"),$endif$
-$if(accent)$accent: rgb("#" + "$accent$"),$endif$
-$if(fig-max-height)$fig-max-height: $fig-max-height$,$endif$
+$if(font)$font: ($for(font)$"$font$",$endfor$),$endif$
+$if(font-size)$font-size: $font-size$,$endif$
+$if(accent)$accent: rgb("#$accent$"),$endif$
+$if(poster-logo)$logo: image("$poster-logo$"),$endif$
 doc,
 )

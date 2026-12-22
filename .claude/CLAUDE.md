@@ -13,20 +13,38 @@
 
 | ファイル・ディレクトリ | 中身 |
 |---|---|
-| `_extensions/qtposter/` | Quarto の Typst 形式の拡張 (`_extension.yml`・`typst-template.typ`・`typst-show.typ`・`boxes.lua`) |
-| `poster.qmd` | 検証用の見本 (A0・3段・日本語) |
+| `_extensions/qtposter/` | Quarto の Typst 形式の拡張 (`_extension.yml`・`typst-template.typ`・`typst-show.typ`・`qtposter.lua`) |
+| `template.qmd` | 雛形 (`quarto use template` でフォルダ名.qmd になる) |
+| `example.qmd` | 使い方の見本 (左に書き方，右に結果) |
+| `previews/` | 見本2本の PDF と縮小画像 |
 | `README.md` | 使い方と書き方の約束 |
-| `tests/` | `boxes.lua` の単体テスト (`run_lua_tests.ps1`．pandoc だけで走る) |
-| `check_poster_pdf.ps1` | できた PDF の検算 (問題があれば終了コード 1) |
-| `images/` | 見本が使う仮の画像 (acposter から借用) |
-| `notes/survey_quarto_typst.md` | Quarto + Typst のポスター作例の調査・テンプレート比較・試作で踏んだ罠 (2026-08-30) |
+| `notes/survey_quarto_typst.md` | Quarto + Typst のポスター作例の調査・テンプレート比較・試作で踏んだ罠 |
 
-**組版は [peace-of-posters](https://github.com/jonaspleyer/peace-of-posters) (MIT) に任せ，
-qtposter は Markdown の書き方を決める薄い層だけを持つ** (2026-08-30 ユーザ確定)．
+**組版は自前の Typst (表題帯と箱) で行う** (2026-12-22 に peace-of-posters から切り替え．ユーザ指示)．
 
 ## 進捗状況
 
 ### 現在の状態
+
+- 2026-12-22 (クラウドのセッション)
+  **最小構成に作り直した** (ユーザ指示「全面的に作り直してもよい．qmd → Typst → PDF の
+  テンプレートを提供できればよい」)．**2026-08-30・08-31 の「ユーザ確定」のうち，
+  peace-of-posters を使う方針と，3系統 (acposter・ggposter) とヘッダー・配置を揃える方針を外した**．
+  - **消したもの**: peace-of-posters (組むたびに packages.typst.org から取るので，
+    オフラインやプロキシの下で組めなかった)・`grid:`・ヘッダーの別名・画像の救済・
+    図の高さの上限・同名の見出しの検出・pwsh の単体テストと検算・見本4本 (`golf_course` を含む)．
+  - **残したもの**: `# 見出し` = 箱・`{.break}`・`{.full}`・画像の幅の既定 100%・
+    和文の行末の改行を詰める処理 (Typst 0.15 でも改行は約 2.5pt の空白になることを確かめた．
+    判定は簡略にしたので，acposter などの写しとはもう同じではない)．
+  - **`logo` は `poster-logo` に改名した**．Quarto 1.10 以降は `logo` をブランドのロゴとして
+    処理し，テンプレートへは空のパスが渡る．
+  - **書体は配列で既定を持つ** (Yu Gothic → Hiragino Sans → Noto Sans CJK JP)．
+    CI で OS ごとに `-M font:` で差し替える必要が無くなった．
+  - 拡張本体は Lua 約110行・Typst 約75行 (以前は Lua 377行・Typst 134行)．
+  - `.quartoignore` で `previews/`・`notes/`・`.claude/` を `quarto use template` の対象から外した．
+  - **検証**: Quarto 1.11.9 (Typst 0.15.1)・Noto Sans CJK JP で見本2本とも A0・1ページ．
+    A1・差し色・ロゴ・`{.break}`・`{.full}`・見出しの強調・`#` の逃がしは検証用の原稿で確かめた．
+  - **学名の斜体が出ない件は残っている** (和文書体に斜体が無いため．下の【判断待ち】)．
 
 - 2026-09-02 (このセッション，MATUTOSI_DP)
   **ggposter・acposter と突き合わせて点検し，バグ10件を直してテストを新設した** (ユーザ指示)．

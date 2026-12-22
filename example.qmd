@@ -1,0 +1,141 @@
+---
+title: "qtposter の使い方"
+subtitle: "左に qmd へ書くもの，右にその結果"
+author: ["qtposter"]
+note: "qmd → Typst → PDF．Quarto だけで組める (LaTeX も追加のパッケージも要らない)．"
+paper: a0
+columns: 1
+font-size: 34pt
+format: qtposter-typst
+---
+
+# ヘッダーで紙面を決める
+
+:::: {layout-ncol=2}
+
+::: {}
+```yaml
+---
+title: "タイトル"
+subtitle: "副題"
+author: ["発表者 一郎", "共同 花子"]
+institute: ["所属機関A", "所属機関B"]
+note: "第00回 ○○学会 大会"
+paper: a0
+columns: 2
+font-size: 32pt
+accent: "#1a7a3c"
+poster-logo: images/logo.png
+format: qtposter-typst
+---
+```
+:::
+
+::: {}
+- `title`〜`note`: 上端の表題帯に入る
+- `paper`: 用紙 (`a0`〜`a4`．縦のみ)
+- `columns`: 段数 (既定 2)
+- `font-size`: 本文の大きさ．省くと用紙に合わせる (a0 は 32pt)
+- `font`: 書体．省くと Yu Gothic → Hiragino Sans → Noto Sans CJK JP の順に，入っているものを使う
+- `accent`: 表題帯と見出しの色
+- `poster-logo`: 表題帯の右に置く画像 (`logo` は Quarto が別の意味で使う)
+
+`title` 以外はすべて省略できる．
+:::
+
+::::
+
+# 見出し1つが箱1つ
+
+:::: {layout-ncol=2}
+
+::: {}
+```markdown
+# はじめに
+次の `# ` までが，この箱の中身．
+
+# 結果 {.break}
+{.break} を付けた箱から次の段へ移る．
+
+# まとめ {.full}
+{.full} を付けた箱は紙面の全幅をとる．
+```
+:::
+
+::: {}
+- `# 見出し` が，色の帯の付いた箱になる
+- 箱は書いた順に段へ流し込まれる
+- Typst の段は「あふれたら次の段」なので，**段の切れ目は `{.break}` で決める**
+- `{.full}` の箱は段組みの外に出る (最後の「まとめ」などに使う)
+- 和文の行末の改行は詰めて組まれるので，1文1行で書いてよい
+:::
+
+::::
+
+# 箇条書き・強調
+
+:::: {layout-ncol=2}
+
+::: {}
+```markdown
+- 管理の頻度が種組成を決める
+- **刈り取りの停止**で種数が減る
+  - 入れ子もできる
+```
+:::
+
+::: {}
+- 管理の頻度が種組成を決める
+- **刈り取りの停止**で種数が減る
+  - 入れ子もできる
+:::
+
+::::
+
+# 表
+
+:::: {layout-ncol=2}
+
+::: {}
+```markdown
+| 項目   | 値  |
+|--------|----:|
+| 地点数 |   6 |
+| 方形区 | 120 |
+```
+:::
+
+::: {}
+| 項目   | 値  |
+|--------|----:|
+| 地点数 |   6 |
+| 方形区 | 120 |
+:::
+
+::::
+
+# 図
+
+:::: {layout-ncol=2}
+
+::: {}
+```markdown
+![草原の写真](images/photo1.jpg){width=60%}
+```
+
+幅は既定で箱の幅いっぱい．`{width=60%}` で変えられる．
+R や Python のコードチャンクを書けば，その図もそのまま入る．
+:::
+
+::: {}
+![草原の写真](images/photo1.jpg){width=60%}
+:::
+
+::::
+
+# 組み方
+
+```bash
+quarto use template matutosi/qtposter  # 雛形と拡張を取ってくる
+quarto render poster.qmd              # PDF ができる
+```
