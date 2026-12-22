@@ -7,3 +7,6 @@
 # OS
 Thumbs.db
 .DS_Store
+
+# 組んだ PDF (見本の PDF は previews/ に置く)
+/*.pdf

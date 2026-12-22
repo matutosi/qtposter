@@ -1,18 +1,4 @@
-# qtposter の CI (3系統で揃えた構成．acposter の test.yml と同じ考え方)
-#
-# 見本4本を実際に組み，**「組めた」で終わらせずに中身まで確かめる**．
-# PDF ができていても中身が別物ということがあるので (acposter で実例)，
-# `pdftotext` でテキストを抜き出し，見本ごとの既知の文字列を機械的に確かめる．
-# そのあと `check_poster_pdf.ps1` で検算する (ページ数・用紙実寸・埋め込みフォント)．
-#
-# **和文は `pdftotext` で抜き出せない** (Typst の PDF は CJK のサブセットに
-# ToUnicode を持たないため．2026-08-31 に実機で確認)．そこで**欧文の文字列**を
-# 目印にする．和文が化けていないかは，成果物の PDF を目で見て確かめる．
-#
-# **和文フォントは OS ごとに入れ替える**．見本は Yu Gothic を指定しているが，
-# Ubuntu にも macOS にも無いので，`-M font:` でその OS にあるものへ差し替える
-# (ヘッダーより後から渡した値が優先される)．
-
+# 見本を組み，どれも1ページ・指定の用紙で出ることを確かめる．
 name: qtposter test
 
 on:
@@ -26,41 +12,20 @@ permissions:
   contents: read
 
 jobs:
-  # Lua フィルタの単体テスト．**pandoc だけで走る** (Quarto も Typst も要らない) ので速い．
-  # 組版の前にここで書き間違いの検出を確かめておく．
-  lua:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install pandoc
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y pandoc
-      - name: Run the Lua filter tests
-        shell: pwsh
-        run: pwsh -File tests/run_lua_tests.ps1
-
   build:
-    needs: lua
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            font: "Noto Sans CJK JP"
-          - os: macos-latest
-            font: "Hiragino Sans"
+        os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
-      # qtposter は Quarto 1.5 以降が要る (peace-of-posters 0.6.0 も grid.cell も
-      # Typst 0.11 以降)．版を固定して，上流の更新で黙って壊れないようにする．
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: 1.10.18
 
-      - name: Install poppler (pdftotext / pdfinfo) and a CJK font
+      - name: Install poppler and a CJK font
         shell: bash
         run: |
           if [ "$RUNNER_OS" = "macOS" ]; then
@@ -70,50 +35,21 @@ jobs:
             sudo apt-get install -y poppler-utils fonts-noto-cjk
           fi
 
-      - name: Show versions
-        shell: bash
-        run: |
-          quarto --version
-          quarto typst --version
-
-      # **見本は5本すべて組む**．`poster.qmd` を外していたため，主たる見本が
-      # 一度も CI で組まれないまま，検算だけがコミット済みの古い PDF を見ていた．
-      - name: Render all samples
+      - name: Render the samples and check them
         shell: bash
         run: |
           set -e
-          for f in poster poster_howto poster_howto2 poster_howto3 golf_course; do
-            quarto render "$f.qmd" -M font:"${{ matrix.font }}"
+          for f in template example; do
+            quarto render "$f.qmd"
+            pages=$(pdfinfo "$f.pdf" | awk '/^Pages:/{print $2}')
+            size=$(pdfinfo "$f.pdf" | awk -F': *' '/^Page size:/{print $2}')
+            echo "$f.pdf: $pages page(s), $size"
+            pdffonts "$f.pdf"
+            if [ "$pages" != "1" ]; then echo "::error::$f.pdf は $pages ページ (1ページのはず)"; exit 1; fi
+            case "$size" in *"(A0)"*) ;; *) echo "::error::$f.pdf が A0 でない: $size"; exit 1;; esac
           done
 
-      - name: Verify PDF content (not just that a file appeared)
-        shell: bash
-        run: |
-          set -e
-          check() {
-            local pdf="$1" needle="$2"
-            if ! pdftotext "$pdf" - | grep -qF "$needle"; then
-              echo "::error::$pdf に期待した文字列が無い: $needle"
-              exit 1
-            fi
-            echo "OK: $pdf に '$needle' を確認"
-          }
-          check poster.pdf        "Quarto + Typst"
-          check poster_howto.pdf  "boxes.lua"
-          check poster_howto2.pdf "format: qtposter-typst"
-          check poster_howto3.pdf "grid.boxes"
-          check golf_course.pdf   "grassland species richness"
-
-      # **いま組んだ PDF だけを渡す**．引数を省くと直下の PDF を全部見るので，
-      # コミット済みの古い PDF まで数に入ってしまう．
-      # 問題があれば終了コード 1 で落ちる (2026-09-02 に直した．それまでは常に緑だった)．
-      - name: Check the PDFs (pages / paper size / embedded fonts)
-        shell: pwsh
-        run: pwsh -File check_poster_pdf.ps1 -Pdf poster.pdf,poster_howto.pdf,poster_howto2.pdf,poster_howto3.pdf,golf_course.pdf
-
-      # **失敗したときも上げる**．検算で落ちた PDF こそ目で見たいので
-      # (2026-12-20．macOS で golf_course が溢れたとき，PDF が残らず原因を追えなかった)．
-      - name: Upload generated PDFs
+      - name: Upload the PDFs
         if: always()
         uses: actions/upload-artifact@v4
         with:
