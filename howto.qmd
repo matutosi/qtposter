@@ -1,0 +1,110 @@
+---
+title: "qtposter でポスターを作る流れ"
+subtitle: "原稿を書いてから PDF ができるまで"
+author: ["qtposter"]
+note: "このポスター自体も qtposter で組んである (howto.qmd)．"
+paper: a0
+columns: 2
+font-size: 46pt
+format: qtposter-typst
+---
+
+# この方法の特徴
+
+- 本文は **Markdown** で書く．PowerPoint は要らない
+- R や Python のコードを書けば，**解析の図表がそのまま入る**
+- LaTeX も Typst のパッケージも要らない．**Quarto だけ**で組める
+- 原稿はテキストなので，Git で差分を管理できる
+
+# 必要なもの {.break}
+
+| ソフト | 要否 | 役割 |
+|---|---|---|
+| Quarto 1.5 以降 | 必須 | 全体を動かす |
+| R | 任意 | R のコードを実行 |
+| Python + Jupyter | 任意 | Python のコードを実行 |
+
+Pandoc と Typst は Quarto に同梱されているので，別に入れなくてよい．
+
+---
+
+# 処理の流れ {.full}
+
+```{=typst}
+#context {
+  let c = qt-accent.get()
+  let step(n, title, body) = block(width: 100%, height: 100%, stroke: 0.1em + c, radius: 0.4em, inset: 0.5em)[
+    #set par(justify: false)
+    #text(fill: c, weight: "bold")[#n #title] \
+    #text(size: 0.8em, body)
+  ]
+  let arrow = align(center + horizon, text(size: 1.5em, fill: c)[▶])
+  grid(columns: (1fr, auto, 1fr, auto, 1fr, auto, 1fr), column-gutter: 0.4em, rows: 4.5em,
+    step[①][qmd の原稿][ヘッダーと本文を書く],
+    arrow,
+    step[②][Quarto][R・Python のコードを実行し，結果を埋め込む],
+    arrow,
+    step[③][Pandoc][Typst に変換．qtposter が見出しを箱にする],
+    arrow,
+    step[④][Typst][組版して PDF にする],
+  )
+}
+```
+
+# 1. 雛形を取ってくる
+
+```bash
+mkdir poster && cd poster
+quarto use template matutosi/qtposter
+```
+
+フォルダの名前の qmd (ここでは `poster.qmd`) ができる．
+
+# 2. ヘッダーを書く
+
+```yaml
+title: "タイトル"
+author: ["発表者 一郎"]
+paper: a0
+columns: 2
+format: qtposter-typst
+```
+
+# 3. 本文を書く {.break}
+
+```markdown
+# 背景
+1文ごとに改行してよい．
+
+# 結論 {.break}
+---
+# 補足資料 {.full}
+```
+
+`# 見出し` が箱，`{.break}` で次の段，`---` で次の行，`{.full}` で全幅．
+
+# 4. 組んで確かめる
+
+```bash
+quarto render poster.qmd
+```
+
+1ページに収まらないときは，`font-size` を下げるか，図の幅 (`{width=60%}`) を小さくする．
+
+---
+
+# 見た目を変える
+
+| 変えたいもの | ヘッダー |
+|---|---|
+| 色 | `accent: "#1a7a3c"` |
+| 文字の大きさ | `font-size: 30pt` |
+| 書体 | `font: "Yu Gothic"` |
+| 用紙 | `paper: a1` |
+| ロゴ | `poster-logo: logo.png` |
+
+# つまずきやすい点 {.break}
+
+- **段は自動では分かれない**．左の段が埋まってから右へ移るので，`{.break}` で切れ目を決める
+- **斜体が出ない**．和文の書体には斜体が無い
+- **`logo` は使えない**．Quarto が別の意味で使うので `poster-logo` と書く

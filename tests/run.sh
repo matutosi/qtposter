@@ -2,7 +2,7 @@
 # qtposter のテスト．リポジトリのどこからでも `bash tests/run.sh` で走る．
 #
 #   1. フィルタ (qtposter.lua) … pandoc だけで走る．書き出す Typst とエラーの文面を見る．
-#   2. 組版 … Quarto で見本2本と tests/features.qmd を組み，ページ数・用紙・本文の文字を見る．
+#   2. 組版 … Quarto で見本3本と tests/features.qmd を組み，ページ数・用紙・本文の文字を見る．
 #      Quarto か pdfinfo/pdftotext が無ければ飛ばす (QTPOSTER_REQUIRE_RENDER=1 なら失敗にする)．
 #
 # pandoc は Quarto に同梱のものを優先する (Quarto で組むときと同じ版で確かめるため)．
@@ -62,6 +62,9 @@ filter "{.full} の箱は段組みの外" "$H# A"$'\n\n# B {.full}\n\n# C' \
   "N#columns(2)[=2" "+]"$'\n#qt-box(heading: [B])['
 filter "{.full} 直後の {.break} は無視" "$H# A {.full}"$'\n\n# B {.break}' "N#colbreak()=0" "~「B」"
 filter "{.full} に {.break} は要らない" "$H# A"$'\n\n# B {.full .break}' "N#colbreak()=0" "~{.full} の箱"
+filter "区切り線で新しい行の段組みにする" "$H# A"$'\n\n# B {.break}\n\n---\n\n# C\n\n# D {.break}' \
+  "N#columns(2)[=2" "N#colbreak()=2" "-line(" "+]"$'\n]\n#columns(2)[\n#qt-box(heading: [C])['
+filter "最初の区切り線は何もしない" "${H}---"$'\n\n# A' "N#columns(2)[=1"
 filter "2段目の見出しは箱にしない" "$H# A"$'\n\n## 小見出し' "N#qt-box(=1" "+== 小見出し"
 filter "見出しの強調と記号" "$H# *Rubus* と #1" "+#emph[Rubus]" "+\\#1"
 
@@ -108,7 +111,7 @@ if ! command -v quarto >/dev/null 2>&1 || ! command -v pdfinfo >/dev/null 2>&1 \
     echo "skip: quarto・pdfinfo・pdftotext のどれかが無いので組版は飛ばす"
   fi
 else
-  cp -r "$ROOT/_extensions" "$ROOT/images" "$ROOT/template.qmd" "$ROOT/example.qmd" \
+  cp -r "$ROOT/_extensions" "$ROOT/images" "$ROOT/template.qmd" "$ROOT/howto.qmd" "$ROOT/example.qmd" \
         "$ROOT/tests/features.qmd" "$TMP/"
   # render <qmd> <用紙> [本文にある文字列 ...]
   render() {
@@ -129,7 +132,8 @@ else
     done
     echo "  $qmd: $pages page, $size"
   }
-  render template.qmd A0 "ポスターのタイトル"
+  render template.qmd A0 "qtposter"
+  render howto.qmd A0 "qtposter" "quarto use template matutosi/qtposter" "quarto render poster.qmd"
   render example.qmd A0 "qtposter"
   render features.qmd A1 "Feature check" "Alice Example" "Example Univ." "Footnote line" \
     "Preamble before the first box." "Box Rubus #1" "和文の段落は改行を詰める．" \

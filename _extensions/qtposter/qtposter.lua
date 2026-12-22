@@ -1,6 +1,7 @@
 -- qtposter: `# 見出し` ごとに箱 (qt-box) を作り，段組みに流し込む．
 --   `# 見出し {.break}` … その箱から次の段へ送る
 --   `# 見出し {.full}`  … その箱だけ紙面の全幅に置く
+--   `---` (区切り線)     … そこで段組みを閉じ，次の箱から新しい段組みを始める (新しい行)
 -- ヘッダーの値 (用紙・書体など) は，ここで Typst の値に直して `qt-options` に入れる．
 -- テンプレートに文字列のまま渡すと，`_` や `#` が Typst の記法として逃がされて壊れるため．
 
@@ -213,6 +214,10 @@ local function layout(blocks, cols)
       if not full then boxes_in_columns = boxes_in_columns + 1 end
       out:insert(raw("#qt-box(heading: [" .. to_typst(blk.content) .. "])["))
       in_box = true
+    elseif blk.t == "HorizontalRule" then
+      -- 上の行の段組みを閉じる．次の箱は新しい段組みの左の段から始まる．
+      close_box()
+      set_columns(false)
     else
       out:insert(blk)
     end

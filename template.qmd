@@ -1,6 +1,6 @@
 ---
-title: "ポスターのタイトル"
-subtitle: "副題 (省略可)"
+title: "qtposter: qmd から学会ポスターを作る"
+subtitle: "Markdown で書いて，1つのコマンドで A0 の PDF にする"
 author: ["発表者 一郎", "共同 花子"]
 institute: ["所属機関A", "所属機関B"]
 note: "第00回 ○○学会 大会"
@@ -12,32 +12,70 @@ columns: 2         # 段数
 format: qtposter-typst
 ---
 
-# はじめに
+# 背景
 
-ここに背景と目的を書く．
-1文ごとに改行してよい (和文の行末の改行は詰めて組まれる)．
+学会ポスターは PowerPoint や Illustrator で作ることが多い．
 
-- 箇条書きも使える
-- **強調**も使える
+- 箱の位置や文字の大きさを手で揃えるのに時間がかかる
+- 解析をやり直すたびに，図を貼り直す
+- どこを直したかが残りにくい
+
+# 目的
+
+本文を Markdown で書き，
+1つのコマンドで A0 の PDF まで作れる雛形を用意する．
+
+# 結論 {.break}
+
+- **qtposter** を使うと，qmd を書いて `quarto render` するだけでポスターの PDF ができる
+- 覚える約束は3つ
+  - `# 見出し` が1つの箱
+  - `{.break}` で次の段へ
+  - `---` で次の行へ
+- LaTeX も Typst のパッケージも要らない
+
+---
 
 # 方法
 
-| 項目 | 内容 |
+qmd の原稿は，次の順に PDF になる．
+
+| 処理 | 担当 |
 |---|---|
-| 調査地 | 6地点 |
-| 方形区 | 1 m × 1 m，120個 |
+| R・Python のコードを実行 | Quarto |
+| Markdown を Typst に変換 | Pandoc |
+| 見出しを箱にし，段に流す | qtposter.lua |
+| 組版して PDF にする | Typst |
+
+このポスターの原稿の骨組み:
+
+```markdown
+# 背景
+# 目的
+# 結論 {.break}
+---
+# 方法
+# 結果 {.break}
+# 考察
+# 補足資料 {.full}
+```
+
+```bash
+quarto render poster.qmd
+```
 
 # 結果 {.break}
 
-![図の説明](images/nmds.png){width=80%}
-
-ここに結果を書く．
+![コードチャンクで描いた図もそのまま入る (ここでは仮の画像)](images/nmds.png){width=85%}
 
 # 考察
 
-ここに考察を書く．
+- 原稿がテキストなので，差分が見やすく，解析と一緒に管理できる
+- 段は自動では分かれないので，`{.break}` で切れ目を決める
+- 和文の書体には斜体が無いので，学名は斜体にならない
 
-# まとめ {.full}
+# 補足資料 {.full}
 
-- 結論1
-- 結論2
+- 使い方の見本: `example.qmd` (書き方と結果の対応)・`howto.qmd` (全体の流れ)
+- 動作環境: Quarto 1.5 以降 (Typst は Quarto に同梱)
+- リポジトリ: github.com/matutosi/qtposter (MIT ライセンス)
