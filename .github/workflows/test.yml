@@ -1,4 +1,4 @@
-# 見本を組み，どれも1ページ・指定の用紙で出ることを確かめる．
+# tests/run.sh を走らせ，見本を組む．
 name: qtposter test
 
 on:
@@ -35,19 +35,19 @@ jobs:
             sudo apt-get install -y poppler-utils fonts-noto-cjk
           fi
 
-      - name: Render the samples and check them
+      # フィルタのテスト (pandoc だけ) と，見本2本・tests/features.qmd の組版を走らせる．
+      - name: Run the tests
+        shell: bash
+        env:
+          QTPOSTER_REQUIRE_RENDER: "1"
+        run: bash tests/run.sh
+
+      # 見本を組んで，成果物として上げる (目で確かめる用)．
+      - name: Render the samples
+        if: always()
         shell: bash
         run: |
-          set -e
-          for f in template example; do
-            quarto render "$f.qmd"
-            pages=$(pdfinfo "$f.pdf" | awk '/^Pages:/{print $2}')
-            size=$(pdfinfo "$f.pdf" | awk -F': *' '/^Page size:/{print $2}')
-            echo "$f.pdf: $pages page(s), $size"
-            pdffonts "$f.pdf"
-            if [ "$pages" != "1" ]; then echo "::error::$f.pdf は $pages ページ (1ページのはず)"; exit 1; fi
-            case "$size" in *"(A0)"*) ;; *) echo "::error::$f.pdf が A0 でない: $size"; exit 1;; esac
-          done
+          for f in template example; do quarto render "$f.qmd"; pdffonts "$f.pdf"; done
 
       - name: Upload the PDFs
         if: always()
