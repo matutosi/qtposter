@@ -38,7 +38,10 @@
   // Quarto は幅の無い画像を原寸で書き出すので，幅は qtposter.lua が 100% にする．
   set figure(gap: 0.4em)
   // コードは本文より一回り小さく (色つきのコードは em では大きさが変わらないので絶対値で)．
-  show raw: set text(size: 0.8 * size)
+  // 書体は Typst 同梱の DejaVu Sans Mono のあとに和文書体 (コード中の和文のため)．
+  show raw: set text(font: ("DejaVu Sans Mono",) + font, size: 0.8 * size)
+  // 入れ子の記号 (既定の ‣) は和文書体に無く，欧文書体で組まれるので替える．
+  set list(marker: ([•], [–]))
   show figure.caption: set text(size: 0.85em)
   // 表は上端・見出しの下・下端の3本だけ (Quarto が見出しの下に hline を入れる)．
   set table(stroke: (x, y) => (top: if y == 0 { 0.08em } else { none }), inset: 0.3em)
