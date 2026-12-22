@@ -7,8 +7,6 @@ qmd 原稿から学会ポスターの PDF を作る Quarto 拡張．
 |---|---|---|
 | [<img src="previews/template.png" width="250">](previews/template.pdf) | [<img src="previews/howto.png" width="250">](previews/howto.pdf) | [<img src="previews/example.png" width="250">](previews/example.pdf) |
 
-雛形は「背景・目的の右に結論，下の行に方法・結果・考察，最後に補足資料」の配置になっている．
-
 ## 使い方
 
 Quarto 1.5 以降を入れておく．

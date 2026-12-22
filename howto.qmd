@@ -30,15 +30,20 @@ Pandoc と Typst は Quarto に同梱されているので，別に入れなく�
 
 # 処理の流れ {.full}
 
+<!-- 処理の流れの図は Markdown では描けないので，Typst を直に書く ({=typst} の中はそのまま Typst に渡る) -->
 ```{=typst}
 #context {
+  // 箱の色 (ヘッダーの accent) をとる
   let c = qt-accent.get()
+  // 1つの段階を描く枠: 番号と名前を太字で，その下に説明を小さく
   let step(n, title, body) = block(width: 100%, height: 100%, stroke: 0.1em + c, radius: 0.4em, inset: 0.5em)[
     #set par(justify: false)
     #text(fill: c, weight: "bold")[#n #title] \
     #text(size: 0.8em, body)
   ]
+  // 段階のあいだの矢印
   let arrow = align(center + horizon, text(size: 1.5em, fill: c)[▶])
+  // 枠4つと矢印3つを横に並べる (1fr は残りの幅を等分，auto は矢印の幅)
   grid(columns: (1fr, auto, 1fr, auto, 1fr, auto, 1fr), column-gutter: 0.4em, rows: 4.5em,
     step[①][qmd の原稿][ヘッダーと本文を書く],
     arrow,

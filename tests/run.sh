@@ -35,13 +35,13 @@ filter() {
   for e in "$@"; do
     local kind=${e:0:1} want=${e:1}
     case $kind in
-      +) [[ $code -eq 0 && $out == *"$want"* ]] && ok || ng "$name: 出力に「$want」が無い" "$out$err" ;;
-      -) [[ $code -eq 0 && $out != *"$want"* ]] && ok || ng "$name: 出力に「$want」がある" "$out$err" ;;
-      !) [[ $code -ne 0 && $err == *"$want"* ]] && ok || ng "$name: 「$want」で止まらない" "$out$err" ;;
-      ~) [[ $err == *"$want"* ]] && ok || ng "$name: 警告「$want」が無い" "$err" ;;
+      +) [[ $code -eq 0 && $out == *"${want}"* ]] && ok || ng "${name}: 出力に「${want}」が無い" "$out$err" ;;
+      -) [[ $code -eq 0 && $out != *"${want}"* ]] && ok || ng "${name}: 出力に「${want}」がある" "$out$err" ;;
+      !) [[ $code -ne 0 && $err == *"${want}"* ]] && ok || ng "${name}: 「${want}」で止まらない" "$out$err" ;;
+      ~) [[ $err == *"${want}"* ]] && ok || ng "${name}: 警告「${want}」が無い" "$err" ;;
       N) local s=${want%=*} n=${want##*=} c
-         c=$(grep -oF -- "$s" <<<"$out" | wc -l | tr -d ' ')
-         [[ $c -eq $n ]] && ok || ng "$name: 「$s」が $c 回 (期待 $n 回)" "$out" ;;
+         c=$(grep -oF -- "${s}" <<<"$out" | wc -l | tr -d ' ')
+         [[ ${c} -eq ${n} ]] && ok || ng "${name}: 「${s}」が ${c} 回 (期待 ${n} 回)" "$out" ;;
     esac
   done
 }
@@ -117,20 +117,20 @@ else
   render() {
     local qmd=$1 paper=$2; shift 2
     local pdf="$TMP/${qmd%.qmd}.pdf" log
-    if ! log=$(cd "$TMP" && quarto render "$qmd" 2>&1) || [ ! -f "$pdf" ]; then
-      ng "$qmd: 組めない" "$(tail -20 <<<"$log")"; return
+    if ! log=$(cd "$TMP" && quarto render "${qmd}" 2>&1) || [ ! -f "$pdf" ]; then
+      ng "${qmd}: 組めない" "$(tail -20 <<<"$log")"; return
     fi
     local pages size text
     pages=$(pdfinfo "$pdf" 2>/dev/null | awk '/^Pages:/{print $2}')
     size=$(pdfinfo "$pdf" 2>/dev/null | awk -F': *' '/^Page size:/{print $2}')
-    [ "$pages" = 1 ] && ok || ng "$qmd: $pages ページ (1ページのはず)"
-    [[ $size == *"($paper)"* ]] && ok || ng "$qmd: 用紙が $paper でない ($size)"
+    [ "${pages}" = 1 ] && ok || ng "${qmd}: ${pages} ページ (1ページのはず)"
+    [[ ${size} == *"(${paper})"* ]] && ok || ng "${qmd}: 用紙が ${paper} でない (${size})"
     text=$(pdftotext "$pdf" - 2>/dev/null)
     local w
     for w in "$@"; do
-      [[ $text == *"$w"* ]] && ok || ng "$qmd: 本文に「$w」が無い" "$text"
+      [[ $text == *"${w}"* ]] && ok || ng "${qmd}: 本文に「${w}」が無い" "$text"
     done
-    echo "  $qmd: $pages page, $size"
+    echo "  ${qmd}: ${pages} page, ${size}"
   }
   render template.qmd A0 "qtposter"
   render howto.qmd A0 "qtposter" "quarto use template matutosi/qtposter" "quarto render poster.qmd"
