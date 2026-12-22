@@ -35,7 +35,7 @@ jobs:
             sudo apt-get install -y poppler-utils fonts-noto-cjk
           fi
 
-      # フィルタのテスト (pandoc だけ) と，見本2本・tests/features.qmd の組版を走らせる．
+      # フィルタのテスト (pandoc だけ) と，見本3本・tests/features.qmd の組版を走らせる．
       - name: Run the tests
         shell: bash
         env:
@@ -47,7 +47,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          for f in template example; do quarto render "$f.qmd"; pdffonts "$f.pdf"; done
+          for f in template howto example; do quarto render "$f.qmd"; pdffonts "$f.pdf"; done
 
       - name: Upload the PDFs
         if: always()

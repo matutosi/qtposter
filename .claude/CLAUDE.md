@@ -14,9 +14,10 @@
 | ファイル・ディレクトリ | 中身 |
 |---|---|
 | `_extensions/qtposter/` | Quarto の Typst 形式の拡張 (`_extension.yml`・`typst-template.typ`・`typst-show.typ`・`qtposter.lua`) |
-| `template.qmd` | 雛形 (`quarto use template` でフォルダ名.qmd になる) |
+| `template.qmd` | 雛形 (`quarto use template` でフォルダ名.qmd になる)．中身は qtposter の紹介 |
+| `howto.qmd` | 全体の流れの見本 (準備 → 処理の流れ → 4手順 → 見た目・つまずき) |
 | `example.qmd` | 使い方の見本 (左に書き方，右に結果) |
-| `previews/` | 見本2本の PDF と縮小画像 |
+| `previews/` | 見本3本の PDF と縮小画像 |
 | `tests/` | テスト (`run.sh`．フィルタは pandoc だけで，組版は Quarto で確かめる)・`features.qmd`・`probe.tpl` |
 | `README.md` | 使い方と書き方の約束 |
 | `notes/survey_quarto_typst.md` | Quarto + Typst のポスター作例の調査・テンプレート比較・試作で踏んだ罠 |
@@ -26,6 +27,16 @@
 ## 進捗状況
 
 ### 現在の状態
+
+- 2026-12-22 その3 (クラウドのセッション)
+  **見本 `howto.qmd` (全体の流れ) を足し，雛形を作り直した** (ユーザ指示)．
+  - **`howto.qmd`**: 以前の「ポスターの作り方」(notes/plain_quarto_typst) を参考にした．
+    特徴・必要なもの → 処理の流れ (4段の図．Typst を直に書いた) → 手順1〜4 → 見た目・つまずき．A0・46pt で1ページ．
+  - **雛形**: 中身を qtposter の紹介にした．「はじめに」を**背景と目的**に分け，その**右に結論**，
+    下の行に方法・結果・考察，最後の「まとめ」は**補足資料** (全幅) にした．
+  - **`---` (区切り線) で段組みを閉じて新しい行にする**機能を足した．上の行 (背景・目的 | 結論) と
+    下の行 (方法 | 結果・考察) で段の切れ目を別にするのに要る．`{.full}` だと全幅になってしまうため．
+  - テストは74件 (区切り線のフィルタ2件と howto の組版を追加)．
 
 - 2026-12-22 その2 (クラウドのセッション)
   **テストを足し，バグを7件直し，`qtposter.lua` を整理した** (ユーザ指示「テスト追加，バグ検出，リファクタリング」)．
