@@ -2,6 +2,7 @@
 /.quarto/
 *.typ
 !_extensions/**/*.typ
+!notes/figures/*.typ
 *_files/
 
 # OS

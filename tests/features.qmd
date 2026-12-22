@@ -10,7 +10,7 @@ paper: A1
 columns: 3
 font-size: 20
 accent: "#1A7A3C"
-poster-logo: images/nmds.png
+poster-logo: images/layout.png
 format: qtposter-typst
 ---
 
@@ -25,9 +25,9 @@ line two.
 
 # Second {.break}
 
-![Lone image](images/nmds.png)
+![Lone image](images/layout.png)
 
-Inline ![](images/nmds.png){height=1em} image.
+Inline ![](images/layout.png){height=1em} image.
 
 # Wide {.full}
 
