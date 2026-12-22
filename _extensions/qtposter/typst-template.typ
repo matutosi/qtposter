@@ -48,20 +48,25 @@
   show table: it => block(stroke: (bottom: 0.08em), inset: (bottom: 0.15em), it)
   qt-accent.update(accent)
 
-  // 表題帯
-  let band = {
-    set align(center)
-    set text(fill: white)
-    if title != none { text(size: 2.2em, weight: "bold", title) }
-    if subtitle != none { linebreak(); text(size: 1.3em, subtitle) }
-    if authors.len() > 0 { v(0.3em); text(size: 1.1em, authors.join[・]) }
-    if institutes.len() > 0 { linebreak(); institutes.join[・] }
-    if note != none { v(0.2em); text(size: 0.7em, note) }
+  // 表題帯: 書いてあるものだけを行にして積む．
+  let lines = (
+    if title != none { text(size: 2.2em, weight: "bold", title) },
+    if subtitle != none { text(size: 1.3em, subtitle) },
+    if authors.len() > 0 { text(size: 1.1em, authors.join[・]) },
+    if institutes.len() > 0 { institutes.join[・] },
+    if note != none { text(size: 0.7em, note) },
+  ).filter(x => x != none)
+  if lines.len() > 0 or logo != none {
+    let band = {
+      set align(center)
+      set text(fill: white)
+      lines.join(linebreak())
+    }
+    block(width: 100%, fill: accent, inset: 1em, radius: 0.4em, below: 1em,
+      if logo == none { band } else {
+        grid(columns: (1fr, auto), align: horizon, column-gutter: 1em,
+          band, image(logo, height: 4em))
+      })
   }
-  block(width: 100%, fill: accent, inset: 1em, radius: 0.4em, below: 1em,
-    if logo == none { band } else {
-      grid(columns: (1fr, auto), align: horizon, column-gutter: 1em,
-        band, box(height: 4em, logo))
-    })
   doc
 }

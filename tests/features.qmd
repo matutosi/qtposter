@@ -1,0 +1,38 @@
+---
+title: "Feature check"
+subtitle: "qtposter test"
+author:
+  - name: "Alice Example"
+  - name: "山田 太郎"
+institute: "Example Univ."
+note: "Footnote line"
+paper: A1
+columns: 3
+font-size: 20
+accent: "#1A7A3C"
+poster-logo: images/nmds.png
+format: qtposter-typst
+---
+
+Preamble before the first box.
+
+# Box *Rubus* #1
+
+和文の段落は
+改行を詰める．
+English line one
+line two.
+
+# Second {.break}
+
+![Lone image](images/nmds.png)
+
+Inline ![](images/nmds.png){height=1em} image.
+
+# Wide {.full}
+
+Full width box.
+
+# Last {.break}
+
+The end.

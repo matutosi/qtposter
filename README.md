@@ -30,14 +30,16 @@ institute: ["所属機関A", "所属機関B"]
 note: "第00回 ○○学会 大会"
 paper: a0            # a0〜a4 (縦)．既定 a0
 columns: 2           # 段数．既定 2
-font-size: 32pt      # 省くと用紙に合わせる (a0 32pt，a1 24pt，a2 18pt，a3 14pt，a4 11pt)
+font-size: 32pt      # pt か mm．単位を省くと pt．省くと用紙に合わせる (a0 32pt，a1 24pt，a2 18pt，a3 14pt，a4 11pt)
 font: "Yu Gothic"    # 省くと Yu Gothic → Hiragino Sans → Noto Sans CJK JP の順に，入っているものを使う
-accent: "#1a7a3c"    # 表題帯と見出しの色
+accent: "#1a7a3c"    # 表題帯と見出しの色．"#rrggbb" か Typst の色の名前 (green など)
 poster-logo: images/logo.png   # 表題帯の右に置く画像 (`logo` は Quarto が別の意味で使う)
 format: qtposter-typst
 ```
 
-`title` 以外は省略できる．`title`〜`note` は上端の表題帯に入る．
+すべて省略できる．`title`〜`note` は上端の表題帯に入る．
+`author` は Quarto の書き方 (`- name: ...`) でもよい (名前だけを使う)．
+書き間違い (`paper: b0`・`accent: darkgreen` など) は，直し方を書いたエラーで止まる．
 
 ## 本文の書き方
 
@@ -59,9 +61,19 @@ format: qtposter-typst
 | `_extensions/qtposter/qtposter.lua` | `# 見出し` を箱にし，段組みに流し込む．画像の幅と和文の改行も扱う |
 | `template.qmd`・`example.qmd` | 雛形と使い方の見本 (組んだ PDF と縮小画像は `previews/`) |
 | `.quartoignore` | `quarto use template` で取ってこないもの |
+| `tests/` | テスト (`run.sh`・`features.qmd`・`probe.tpl`) |
 | `notes/` | 調査と試作の記録 |
 
-CI (`.github/workflows/test.yml`) は Ubuntu と macOS で見本2本を組み，1ページ・A0 で出ることを確かめる．
+## テスト
+
+```bash
+bash tests/run.sh
+```
+
+- **フィルタ**: 小さな md を pandoc に通し，`qtposter.lua` が書き出す Typst とエラーの文面を確かめる (pandoc だけで走る)．
+- **組版**: 見本2本と [`tests/features.qmd`](tests/features.qmd) (ヘッダーと本文の機能をひととおり使う) を Quarto で組み，1ページ・用紙・本文の文字を `pdfinfo`・`pdftotext` で確かめる．Quarto か poppler が無ければ飛ばす．
+
+CI (`.github/workflows/test.yml`) は Ubuntu と macOS でこれを走らせ，見本の PDF を成果物として上げる．
 
 ## ライセンス
 
