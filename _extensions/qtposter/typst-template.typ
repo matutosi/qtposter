@@ -23,6 +23,7 @@
   institutes: (),
   note: none,
   paper: "a0",
+  flipped: false,  // true で横向き
   // 先頭から順に，入っている書体を使う (Windows・macOS・Linux)．
   font: ("Yu Gothic", "Hiragino Sans", "Noto Sans CJK JP"),
   font-size: auto,
@@ -31,7 +32,20 @@
   doc,
 ) = {
   let size = if font-size == auto { qt-sizes.at(paper, default: 32pt) } else { font-size }
-  set page(paper: paper, margin: 2 * size, numbering: none, columns: 1)
+  // 1ページに収まらないとき，1ページ目の上端と2ページ目以降に赤い注意書きを出す．
+  // Typst は文書の側から警告を出せないので，紙面に書いて気づかせる．
+  let overflow = context {
+    let total = counter(page).final().first()
+    if total > 1 {
+      let here = counter(page).get().first()
+      place(top + center, dy: 0.5 * size, block(fill: red, inset: 0.5em, radius: 0.3em,
+        text(fill: white, weight: "bold", size: size,
+          if here == 1 [qtposter overflow: 1ページに収まらず，#total ページになっている．文字か図を小さくする]
+          else [qtposter overflow: ここから先は1ページ目に入りきらなかった中身])))
+    }
+  }
+  set page(paper: paper, flipped: flipped, margin: 2 * size, numbering: none, columns: 1,
+    foreground: overflow)
   set text(font: font, size: size, lang: "ja")
   set par(justify: true, leading: 0.7em)
   set columns(gutter: 1.2 * size)

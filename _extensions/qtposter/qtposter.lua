@@ -54,6 +54,14 @@ local function paper_value(v)
   return typst_string(p)
 end
 
+-- 向き．`orientation` は Quarto 自身が別の意味 (rows/columns) で使うので `poster-orientation` で受ける．
+local function orientation_value(v)
+  local o = stringify(v):lower()
+  if o == "portrait" then return "false" end
+  if o == "landscape" then return "true" end
+  fail(("poster-orientation は portrait (縦) か landscape (横) (今は \"%s\")．"):format(stringify(v)))
+end
+
 local function size_value(v)
   local s = stringify(v):gsub("%s", "")
   if s:match("^%d+%.?%d*$") then return s .. "pt" end           -- 単位を省いたら pt
@@ -94,6 +102,7 @@ local function read_meta(meta)
     if meta[key] ~= nil then opts[#opts + 1] = name .. ": " .. conv(meta[key]) end
   end
   opt("paper", "paper", paper_value)
+  opt("poster-orientation", "flipped", orientation_value)
   opt("font", "font", font_value)
   opt("font-size", "font-size", size_value)
   opt("accent", "accent", color_value)

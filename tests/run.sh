@@ -3,6 +3,7 @@
 #
 #   1. フィルタ (qtposter.lua) … pandoc だけで走る．書き出す Typst とエラーの文面を見る．
 #   2. 組版 … Quarto で見本3本と tests/features.qmd を組み，ページ数・用紙・本文の文字を見る．
+#      横向きと，1ページに収まらないときの注意書きも，その場で作る原稿で確かめる．
 #      Quarto か pdfinfo/pdftotext が無ければ飛ばす (QTPOSTER_REQUIRE_RENDER=1 なら失敗にする)．
 #
 # pandoc は Quarto に同梱のものを優先する (Quarto で組むときと同じ版で確かめるため)．
@@ -83,6 +84,8 @@ filter "文中の画像は広げない" "${H}文中 ![](a.png) の画像" "-widt
 # --- ヘッダー
 filter "オプションが無いとき" "$H# A" "+OPTIONS|"$'\n'
 filter "用紙は小文字に" $'---\npaper: A1\n---\n' '+paper: "a1",'
+filter "横向き" $'---\nposter-orientation: Landscape\n---\n' "+flipped: true,"
+filter "縦向き" $'---\nposter-orientation: portrait\n---\n' "+flipped: false,"
 filter "単位の無い文字サイズは pt" $'---\nfont-size: 30\n---\n' "+font-size: 30pt,"
 filter "文字サイズ (mm)" $'---\nfont-size: 9mm\n---\n' "+font-size: 9mm,"
 filter "色の番号" $'---\naccent: "#1A7A3C"\n---\n' '+accent: rgb("#1a7a3c"),'
@@ -100,6 +103,7 @@ filter "用紙の書き間違い" $'---\npaper: b0\n---\n' "!paper は a0〜a4"
 filter "文字サイズの書き間違い" $'---\nfont-size: big\n---\n' "!font-size は 32pt"
 filter "色の書き間違い" $'---\naccent: darkgreen\n---\n' "!accent は"
 filter "段数の書き間違い" $'---\ncolumns: 1.5\n---\n' "!columns は 1 以上の整数"
+filter "向きの書き間違い" $'---\nposter-orientation: yoko\n---\n' "!poster-orientation は portrait"
 
 # --- 組版
 echo "== 組版"
@@ -114,6 +118,8 @@ else
   cp -r "$ROOT/_extensions" "$ROOT/images" "$ROOT/template.qmd" "$ROOT/howto.qmd" "$ROOT/example.qmd" \
         "$ROOT/tests/features.qmd" "$TMP/"
   # render <qmd> <用紙> [本文にある文字列 ...]
+  #   ページ数は1のはず (pages=2 render ... で変えられる)．1ページなら，はみ出しの注意書きは出ない．
+  #   landscape=1 render ... なら横向き (幅 > 高さ) を確かめる．
   render() {
     local qmd=$1 paper=$2; shift 2
     local pdf="$TMP/${qmd%.qmd}.pdf" log
@@ -123,9 +129,16 @@ else
     local pages size text
     pages=$(pdfinfo "$pdf" 2>/dev/null | awk '/^Pages:/{print $2}')
     size=$(pdfinfo "$pdf" 2>/dev/null | awk -F': *' '/^Page size:/{print $2}')
-    [ "${pages}" = 1 ] && ok || ng "${qmd}: ${pages} ページ (1ページのはず)"
+    local want=${pages_want:-1}
+    [ "${pages}" = "${want}" ] && ok || ng "${qmd}: ${pages} ページ (${want}ページのはず)"
     [[ ${size} == *"(${paper})"* ]] && ok || ng "${qmd}: 用紙が ${paper} でない (${size})"
+    if [ "${landscape:-0}" = 1 ]; then
+      awk '{exit !($1 > $3)}' <<<"${size}" && ok || ng "${qmd}: 横向きでない (${size})"
+    fi
     text=$(pdftotext "$pdf" - 2>/dev/null)
+    if [ "${want}" = 1 ]; then
+      [[ $text != *"qtposter overflow"* ]] && ok || ng "${qmd}: はみ出しの注意書きが出ている"
+    fi
     local w
     for w in "$@"; do
       [[ $text == *"${w}"* ]] && ok || ng "${qmd}: 本文に「${w}」が無い" "$text"
@@ -138,6 +151,19 @@ else
   render features.qmd A1 "Feature check" "Alice Example" "Example Univ." "Footnote line" \
     "Preamble before the first box." "Box Rubus #1" "和文の段落は改行を詰める．" \
     "English line one line two." "Full width box." "The end."
+
+  # 横向き
+  printf -- '---\ntitle: Landscape\npaper: a1\nposter-orientation: landscape\nformat: qtposter-typst\n---\n\n# A\n\nok\n' \
+    >"$TMP/landscape.qmd"
+  landscape=1 render landscape.qmd A1 "Landscape"
+
+  # はみ出し: 2ページになり，1ページ目と2ページ目に注意書きが出る
+  { printf -- '---\ntitle: Overflow\npaper: a4\nformat: qtposter-typst\n---\n\n'
+    for i in $(seq 1 60); do printf '# Box %d\n\nLorem ipsum dolor sit amet.\n\n' "$i"; done
+  } >"$TMP/overflow.qmd"
+  pages_want=2 render overflow.qmd A4 "qtposter overflow: 1"
+  c=$(pdftotext "$TMP/overflow.pdf" - 2>/dev/null | grep -c "qtposter overflow")
+  [ "$c" = 2 ] && ok || ng "overflow.qmd: 注意書きが ${c} か所 (2か所のはず)"
 fi
 
 echo "== $pass 件通過，$fail 件失敗"

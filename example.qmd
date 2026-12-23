@@ -34,7 +34,8 @@ format: qtposter-typst
 
 ::: {}
 - `title`〜`note`: 上端の表題帯に入る
-- `paper`: 用紙 (`a0`〜`a4`．縦のみ)
+- `paper`: 用紙 (`a0`〜`a4`)
+- `poster-orientation`: `landscape` で横向き (既定は縦．`orientation` は Quarto が別の意味で使う)
 - `columns`: 段数 (既定 2)
 - `font-size`: 本文の大きさ．省くと用紙に合わせる (a0 は 32pt)
 - `font`: 書体．省くと Yu Gothic → Hiragino Sans → Noto Sans CJK JP の順に，入っているものを使う

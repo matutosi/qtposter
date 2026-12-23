@@ -5,7 +5,7 @@ author: ["qtposter"]
 note: "このポスター自体も qtposter で組んである (howto.qmd)．"
 paper: a0
 columns: 2
-font-size: 46pt
+font-size: 42pt
 accent: "#228b22"
 format: qtposter-typst
 ---
@@ -95,7 +95,7 @@ format: qtposter-typst
 quarto render poster.qmd
 ```
 
-1ページに収まらないときは，`font-size` を下げるか，図の幅 (`{width=60%}`) を小さくする．
+1ページに収まらないと，上端に赤い注意書きが出る．`font-size` を下げるか，図の幅 (`{width=60%}`) を小さくする．
 
 ---
 
@@ -107,10 +107,11 @@ quarto render poster.qmd
 | 文字の大きさ | `font-size: 30pt` |
 | 書体 | `font: "Yu Gothic"` |
 | 用紙 | `paper: a1` |
+| 横向き | `poster-orientation: landscape` |
 | ロゴ | `poster-logo: logo.png` |
 
 # つまずきやすい点 {.break}
 
 - **段は自動では分かれない**．左の段が埋まってから右へ移るので，`{.break}` で切れ目を決める
 - **斜体が出ない**．和文の書体には斜体が無い
-- **`logo` は使えない**．Quarto が別の意味で使うので `poster-logo` と書く
+- **`logo`・`orientation` は使えない**．Quarto が別の意味で使うので `poster-logo`・`poster-orientation` と書く
