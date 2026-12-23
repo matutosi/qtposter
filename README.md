@@ -32,7 +32,7 @@ paper: a0            # a0〜a4 (縦)．既定 a0
 columns: 2           # 段数．既定 2
 font-size: 32pt      # pt か mm．単位を省くと pt．省くと用紙に合わせる (a0 32pt，a1 24pt，a2 18pt，a3 14pt，a4 11pt)
 font: "Yu Gothic"    # 省くと Yu Gothic → Hiragino Sans → Noto Sans CJK JP の順に，入っているものを使う
-accent: "#1a7a3c"    # 表題帯と見出しの色．"#rrggbb" か Typst の色の名前 (green など)
+accent: "#228b22"    # 表題帯と見出しの色．"#rrggbb" か Typst の色の名前 (green など)
 poster-logo: images/logo.png   # 表題帯の右に置く画像 (`logo` は Quarto が別の意味で使う)
 format: qtposter-typst
 ```

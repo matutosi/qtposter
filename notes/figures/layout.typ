@@ -1,7 +1,7 @@
 // 雛形 (template.qmd) の「結果」の図 images/layout.png の元．作り直すとき: quarto typst compile --format png --ppi 150 layout.typ ../../images/layout.png
 #set page(width: 12cm, height: 15.2cm, margin: 0.4cm, fill: white)
-#set text(font: "Noto Sans CJK JP", size: 13pt, fill: white, weight: "bold")
-#let c = rgb("#1f4e79")
+#set text(font: ("Noto Sans CJK JP", "Yu Gothic", "Hiragino Sans"), size: 13pt, fill: white, weight: "bold")
+#let c = rgb("#228b22")
 #let box_(name, h, note: none) = block(width: 100%, height: h, fill: c.lighten(85%), stroke: 1.2pt + c, radius: 4pt, below: 5pt, inset: 0pt)[
   #block(width: 100%, fill: c, inset: (x: 6pt, y: 4pt), radius: (top: 3pt), below: 0pt, name)
   #if note != none { align(center + horizon, block(inset: 4pt, text(fill: c, size: 10pt, weight: "regular", note))) }
