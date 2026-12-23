@@ -36,6 +36,9 @@
   - **横向き**: `poster-orientation: landscape` (既定 portrait)．`orientation` は Quarto の予約キーなので
     `poster-logo` と同じく `poster-` を付けた．Lua で `flipped: true/false` に直して渡す．書き間違いは止める．
   - テストは90件 (向きのフィルタ3件，横向き・はみ出しの組版を追加．原稿はテストがその場で作る)．
+  - **説明を揃えた**: 雛形のヘッダーに `# poster-orientation: landscape` を書き，example の「縦のみ」を消して向きを足し，
+    howto の「見た目を変える」に横向き，「つまずきやすい点」に `orientation` を足した．README のテストの節も書き足した．
+    **`previews/` は組み直していない** (ユーザが Yu Gothic で組んだもの．この変更はプレビューにまだ入っていない)．
 
 - 2026-12-23 11:13 (このセッション，MATUTOSI_DP)
   **見本3本の差し色を青からフォレストグリーン (`#228b22`) に変えた** (ユーザ指示．いったんエメラルドグリーンにしてから変更)．

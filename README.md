@@ -78,7 +78,7 @@ bash tests/run.sh
 ```
 
 - **フィルタ**: 小さな md を pandoc に通し，`qtposter.lua` が書き出す Typst とエラーの文面を確かめる (pandoc だけで走る)．
-- **組版**: 見本3本 (雛形・全体の流れ・書き方と結果) と [`tests/features.qmd`](tests/features.qmd) (ヘッダーと本文の機能をひととおり使う) を Quarto で組み，1ページ・用紙・本文の文字を `pdfinfo`・`pdftotext` で確かめる．Quarto か poppler が無ければ飛ばす．
+- **組版**: 見本3本 (雛形・全体の流れ・書き方と結果) と [`tests/features.qmd`](tests/features.qmd) (ヘッダーと本文の機能をひととおり使う) を Quarto で組み，1ページ・用紙・本文の文字を `pdfinfo`・`pdftotext` で確かめる．横向きと，1ページに収まらないときの注意書きも，その場で作る原稿で確かめる．Quarto か poppler が無ければ飛ばす．
 
 CI (`.github/workflows/test.yml`) は Ubuntu と macOS でこれを走らせ，見本の PDF を成果物として上げる．
 
