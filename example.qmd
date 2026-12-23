@@ -6,6 +6,7 @@ note: "qmd → Typst → PDF．Quarto だけで組める (LaTeX も追加のパ�
 paper: a0
 columns: 1
 font-size: 34pt
+accent: "#228b22"
 format: qtposter-typst
 ---
 
@@ -24,7 +25,7 @@ note: "第00回 ○○学会 大会"
 paper: a0
 columns: 2
 font-size: 32pt
-accent: "#1a7a3c"
+accent: "#228b22"
 poster-logo: images/logo.png
 format: qtposter-typst
 ---

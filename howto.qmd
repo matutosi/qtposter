@@ -6,6 +6,7 @@ note: "このポスター自体も qtposter で組んである (howto.qmd)．"
 paper: a0
 columns: 2
 font-size: 46pt
+accent: "#228b22"
 format: qtposter-typst
 ---
 
@@ -102,7 +103,7 @@ quarto render poster.qmd
 
 | 変えたいもの | ヘッダー |
 |---|---|
-| 色 | `accent: "#1a7a3c"` |
+| 色 | `accent: "#228b22"` |
 | 文字の大きさ | `font-size: 30pt` |
 | 書体 | `font: "Yu Gothic"` |
 | 用紙 | `paper: a1` |
