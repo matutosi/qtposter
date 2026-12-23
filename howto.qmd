@@ -95,7 +95,7 @@ format: qtposter-typst
 quarto render poster.qmd
 ```
 
-1ページに収まらないときは，`font-size` を下げるか，図の幅 (`{width=60%}`) を小さくする．
+1ページに収まらないと，上端に赤い注意書きが出る．`font-size` を下げるか，図の幅 (`{width=60%}`) を小さくする．
 
 ---
 

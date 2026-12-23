@@ -28,7 +28,8 @@ subtitle: "副題"
 author: ["発表者 一郎", "共同 花子"]
 institute: ["所属機関A", "所属機関B"]
 note: "第00回 ○○学会 大会"
-paper: a0            # a0〜a4 (縦)．既定 a0
+paper: a0            # a0〜a4．既定 a0
+poster-orientation: landscape  # 横向き．既定は縦 (portrait)．`orientation` は Quarto が別の意味で使う
 columns: 2           # 段数．既定 2
 font-size: 32pt      # pt か mm．単位を省くと pt．省くと用紙に合わせる (a0 32pt，a1 24pt，a2 18pt，a3 14pt，a4 11pt)
 font: "Yu Gothic"    # 省くと Yu Gothic → Hiragino Sans → Noto Sans CJK JP の順に，入っているものを使う
@@ -40,6 +41,9 @@ format: qtposter-typst
 すべて省略できる．`title`〜`note` は上端の表題帯に入る．
 `author` は Quarto の書き方 (`- name: ...`) でもよい (名前だけを使う)．
 書き間違い (`paper: b0`・`accent: darkgreen` など) は，直し方を書いたエラーで止まる．
+
+**1ページに収まらないとき**は，1ページ目の上端と2ページ目以降に赤い注意書き
+(「qtposter overflow: …」) が出る．文字 (`font-size`) か図の幅を小さくして組み直す．
 
 ## 本文の書き方
 

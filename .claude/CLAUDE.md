@@ -28,6 +28,15 @@
 
 ### 現在の状態
 
+- 2026-12-23 (クラウドのセッション)
+  **はみ出しの検出と横向きを足した** (ユーザ指示．acposter・ggposter にあって qtposter に無かったもの)．
+  - **はみ出しの検出**: 2ページ以上になると，1ページ目の上端に「qtposter overflow: 1ページに収まらず，N ページ…」，
+    2ページ目以降に「ここから先は…」を赤で出す (`page(foreground:)` と `counter(page).final()`)．
+    Typst は文書の側から警告を出せないので，紙面に書く．
+  - **横向き**: `poster-orientation: landscape` (既定 portrait)．`orientation` は Quarto の予約キーなので
+    `poster-logo` と同じく `poster-` を付けた．Lua で `flipped: true/false` に直して渡す．書き間違いは止める．
+  - テストは90件 (向きのフィルタ3件，横向き・はみ出しの組版を追加．原稿はテストがその場で作る)．
+
 - 2026-12-23 11:13 (このセッション，MATUTOSI_DP)
   **見本3本の差し色を青からフォレストグリーン (`#228b22`) に変えた** (ユーザ指示．いったんエメラルドグリーンにしてから変更)．
   - 見本のヘッダーに `accent` を書いた．README の記載例・配置図 (`images/layout.png`)・`previews/` も揃えた．**拡張の既定色は濃い青 (`#1f4e79`) のまま**．
