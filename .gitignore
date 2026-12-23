@@ -11,3 +11,6 @@ Thumbs.db
 
 # 組んだ PDF (見本の PDF は previews/ に置く)
 /*.pdf
+
+# 手元の進捗の記録 (公開しない)
+.claude/
