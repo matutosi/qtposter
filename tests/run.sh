@@ -137,7 +137,7 @@ else
     fi
     text=$(pdftotext "$pdf" - 2>/dev/null)
     if [ "${want}" = 1 ]; then
-      [[ $text != *"qtposter overflow"* ]] && ok || ng "${qmd}: 1ページなのにはみ出しの注意書きがある"
+      [[ $text != *"qtposter overflow"* ]] && ok || ng "${qmd}: はみ出しの注意書きが出ている"
     fi
     local w
     for w in "$@"; do

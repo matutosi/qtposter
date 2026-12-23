@@ -5,7 +5,7 @@ author: ["qtposter"]
 note: "このポスター自体も qtposter で組んである (howto.qmd)．"
 paper: a0
 columns: 2
-font-size: 46pt
+font-size: 42pt
 accent: "#228b22"
 format: qtposter-typst
 ---
